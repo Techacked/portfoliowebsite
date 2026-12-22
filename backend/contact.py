@@ -116,12 +116,12 @@ Submitted: {doc["created"].astimezone(UTC).isoformat(timespec="seconds")}
     return msg
 
 
-def smtp_client():
+def smtp_client(port=587):
     return aiosmtplib.SMTP(
         hostname="smtp.gmail.com",
-        port=587,
-        use_tls=False,
-        start_tls=True,
+        port=port,
+        use_tls=port == 465,
+        start_tls=port == 587,
         validate_certs=True,
         timeout=12,
     )
@@ -133,9 +133,18 @@ async def send(doc, settings):
     client = smtp_client()
     try:
         async with asyncio.timeout(45):
-            await client.connect()
+            try:
+                await client.connect()
+            except (aiosmtplib.SMTPConnectError, OSError, TimeoutError) as exc:
+                # Only retry before authentication and message submission.
+                client.close()
+                logging.warning(
+                    "Gmail 587 connection failed (%s), trying 465", type(exc).__name__
+                )
+                client = smtp_client(465)
+                await client.connect()
             if not client.get_transport_info("cipher"):
-                raise aiosmtplib.SMTPException("STARTTLS required")
+                raise aiosmtplib.SMTPException("TLS required")
             # Gmail closes the connection after rejected authentication.
             # Preserve its original response instead of retrying another mechanism.
             await client.ehlo()
@@ -221,6 +230,9 @@ async def notifications(app, db):
     await db.messages.create_index("due")
     await db.messages.create_index("created")
     wake = app.state.contact_wake = asyncio.Event()
+    if os.getenv("GMAIL_WORKER_MODE") == "external":
+        yield
+        return
     task = asyncio.create_task(worker(db, wake))
     try:
         yield

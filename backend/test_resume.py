@@ -47,6 +47,7 @@ def backend(monkeypatch):
     for k, v in dict(
         ENVIRONMENT="test",
         GMAIL_APP_PASSWORD="",
+        GMAIL_WORKER_MODE="embedded",
         MONGODB_URI=os.environ["TEST_MONGODB_URI"],
         MONGODB_DATABASE=database,
         APP_ORIGIN="http://localhost:5181",

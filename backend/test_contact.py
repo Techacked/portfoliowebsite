@@ -167,6 +167,40 @@ def test_bad_login(backend, smtp, monkeypatch):
         assert not smtp and "wrongpassword" not in str(row)
 
 
+def test_external_worker_and_connection_fallback(backend, smtp, monkeypatch):
+    local = contact.smtp_client
+    ports = []
+
+    async def timeout():
+        raise TimeoutError()
+
+    def connect(port=587):
+        ports.append(port)
+        client = local()
+        if port == 587:
+            monkeypatch.setattr(client, "connect", timeout)
+        return client
+
+    monkeypatch.setattr(contact, "smtp_client", connect)
+    monkeypatch.setenv("GMAIL_WORKER_MODE", "external")
+    with TestClient(main.app, headers={"Origin": os.environ["APP_ORIGIN"]}) as c:
+        assert c.post("/api/contact", json=body).status_code == 201
+
+        async def deliver():
+            db = main.db()
+            assert (await db.messages.find_one())["delivery"] == "queued"
+            assert await contact.process(db)
+            assert (await db.messages.find_one())["delivery"] == "retrying"
+            await db.messages.update_one({}, {"$set": {"due": contact.now()}})
+            assert await contact.process(db)
+            assert (await db.messages.find_one())["delivery"] == "accepted"
+            assert not await contact.process(db)
+
+        c.portal.call(deliver)
+        assert ports == [587, 465, 587, 465]
+        assert len(smtp) == 2
+
+
 def test_contact_browser(backend, smtp):
     import subprocess
     import threading

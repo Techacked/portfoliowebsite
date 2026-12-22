@@ -25,8 +25,21 @@ If Cloudinary denies upload permission, the API stores each validated resume in 
 
 ## Gmail contact notifications
 
+The API worker uses smtp.gmail.com on 587 (STARTTLS) and tries 465 (implicit
+TLS) only on connection failure, before authentication or submission.
+
+If the web host blocks SMTP, run `python gmail_worker.py` from this directory
+as a supervised process on an always-on host with SMTP access. Install
+requirements.txt, allow that host in Atlas and provide MONGODB_URI,
+MONGODB_DATABASE, GMAIL_USER, GMAIL_APP_PASSWORD and CONTACT_RECEIVER_EMAIL.
+Use the same database and recipient as the API. Set GMAIL_WORKER_MODE=external
+on the API and restart it once the worker is running. Keep the API's Gmail
+settings for startup validation. The worker polls every five seconds.
+Use Retry in the admin inbox for previously failed messages. To return to
+embedded delivery, stop the separate worker and set GMAIL_WORKER_MODE=embedded.
+
 Set GMAIL_USER to the authenticated Gmail address and GMAIL_APP_PASSWORD to a Google App Password in backend/.env. Enable 2-Step Verification and create the app password at https://myaccount.google.com/apppasswords. CONTACT_RECEIVER_EMAIL sets the destination and defaults to GMAIL_USER if blank. Restart the backend after saving changes. Never set these as Vite variables or commit the environment file.
 
-The worker connects to smtp.gmail.com on port 587 and requires verified STARTTLS before login. MongoDB saves each message before sending. Accepted means SMTP accepted the message for delivery. It does not confirm inbox placement. Temporary errors retry after 30 seconds, 2 minutes and 10 minutes. A worker crash after SMTP acceptance can result in a duplicate. For configuration or authentication failures, correct settings, restart, then use Retry notification in the inbox. Deleted messages are excluded from pending work.
+The worker requires verified TLS before login. MongoDB saves each message before sending. Accepted means SMTP accepted the message for delivery. It does not confirm inbox placement. Temporary errors retry after 30 seconds, 2 minutes and 10 minutes. A worker crash after SMTP acceptance can result in a duplicate. For configuration or authentication failures, correct settings, restart, then use Retry notification in the inbox. Deleted messages are excluded from pending work.
 
 The form limits submissions to five per IP and three per email per ten-minute window. Configure the reverse proxy to pass the original IP only through trusted proxies. Use the dependency list in requirements-test.txt for tests. Set TEST_MONGODB_URI to a disposable MongoDB instance. Run python -m pytest test_contact.py from backend. Browser tests need Edge and ports 5181 and 58008. Test SMTP runs locally with a temporary certificate and isolated credentials.

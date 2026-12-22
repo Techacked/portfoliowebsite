@@ -2,6 +2,7 @@
 !requirements.txt
 !main.py
 !contact.py
+!gmail_worker.py
 !storage.py
 !validation.py
 !Dockerfile

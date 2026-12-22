@@ -1,0 +1,59 @@
+﻿.floatingResume {
+  position: fixed;
+  z-index: 9;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: calc(24px + env(safe-area-inset-right));
+  padding: 0 13px;
+  gap: 0;
+  border: 1px solid #ffffff40;
+  border-radius: 15px;
+  background: var(--navy);
+  color: var(--bg);
+  box-shadow: 0 5px 18px #123b8038;
+  min-height: 46px;
+  font-size: 14px;
+  max-width: calc(100vw - 48px);
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.floatingResume[class*="-left"] {
+  right: auto;
+  left: calc(24px + env(safe-area-inset-left));
+}
+.floatingResume[class*="middle"] {
+  bottom: calc(50% - 23px);
+}
+.floatingResume svg {
+  flex-shrink: 0;
+}
+.floatingResume span {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.3s ease,
+    opacity 0.2s,
+    margin 0.2s;
+}
+.floatingResume:is(:hover, :focus-visible) {
+  color: var(--bg);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #123b8050;
+}
+.floatingResume:is(:hover, :focus-visible) span {
+  opacity: 1;
+  max-width: min(40em, calc(100vw - 110px));
+  margin-left: 9px;
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .floatingResume {
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .floatingResume[class*="-left"] {
+    left: calc(12px + env(safe-area-inset-left));
+  }
+}

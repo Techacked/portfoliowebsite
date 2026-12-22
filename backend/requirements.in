@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pymongo>=4.13
+cloudinary
+httpx
+python-multipart
+pypdf
+python-dotenv
+argon2-cffi
+email-validator
+aiosmtplib>=4,<6
+av

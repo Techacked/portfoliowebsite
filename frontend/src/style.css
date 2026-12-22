@@ -1,0 +1,608 @@
+﻿@import "tailwindcss";
+:root {
+  --bg: #f8fafc;
+  --soft: #eff4fa;
+  --card: white;
+  --ink: #0f172a;
+  --muted: #475569;
+  --navy: #123b80;
+  --blue: #205dda;
+  --line: #dce5f0;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --soft: #111827;
+  --card: #162033;
+  --ink: #f8fafc;
+  --muted: #a6b6cf;
+  --navy: #93c5fd;
+  --blue: #60a5fa;
+  --line: #2a3952;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 78px;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px "Geist Variable",
+    sans-serif;
+  transition:
+    background 0.25s,
+    color 0.25s;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  width: min(1200px, 90%);
+  margin: auto;
+}
+header {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+header > .wrap {
+  height: 78px;
+}
+.progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: #2563eb;
+  transform-origin: left;
+}
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: 0.2s;
+}
+button:hover,
+a:hover,
+.active,
+small,
+.pillar svg,
+.tag {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 750;
+  gap: 0;
+}
+.brand img {
+  width: 46px;
+  margin-right: 9px;
+}
+.dark .brand img {
+  filter: brightness(2);
+}
+.brand span,
+h1 span,
+b {
+  color: var(--blue);
+}
+nav {
+  display: flex;
+  gap: clamp(12px, 2.3vw, 36px);
+  color: var(--muted);
+}
+.active {
+  position: relative;
+}
+nav .active:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+}
+.key {
+  font: 13px "JetBrains Mono";
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  gap: 4px;
+  padding: 0 10px;
+}
+.hamb {
+  display: none;
+}
+.btn,
+.panel,
+dialog,
+input,
+textarea,
+select,
+.art small,
+.toast {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px #123b8006;
+}
+.btn {
+  padding: 0 22px;
+  min-height: 50px;
+  font-weight: 600;
+  font-size: 15px;
+  gap: 10px;
+}
+.btn svg,
+header button > svg:not(.key svg) {
+  width: 19px;
+}
+.primary,
+.primary:hover {
+  background: var(--navy);
+  color: var(--bg);
+  border-color: transparent;
+}
+.btn:hover,
+article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px #123b8015;
+  border-color: var(--blue);
+}
+button:active,
+.btn:active {
+  transform: scale(0.97);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  padding: 62px 0 52px;
+}
+h1 {
+  font-size: clamp(58px, 6.6vw, 94px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 710;
+  margin: 24px 0 15px;
+}
+h2 {
+  font-size: clamp(32px, 4vw, 50px);
+  letter-spacing: -0.03em;
+  font-weight: 660;
+  line-height: 1.13;
+  margin: 14px 0 36px;
+}
+h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.hero h3 {
+  font-size: clamp(17px, 1.6vw, 23px);
+  font-weight: 550;
+}
+b {
+  padding: 0 3px;
+}
+p {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.hero p {
+  margin: 21px 0 30px;
+  max-width: 535px;
+}
+small,
+.tag {
+  font: 13px "JetBrains Mono";
+  letter-spacing: 0.035em;
+}
+.status,
+.art small,
+.tile,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.status {
+  border: 1px solid var(--line);
+  color: var(--navy);
+  font-size: 12px;
+}
+i {
+  width: 8px;
+  height: 8px;
+  background: #13ae79;
+  border-radius: 100%;
+  animation: pulse 2.4s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px #13ae7922;
+  }
+}
+.art {
+  position: relative;
+  aspect-ratio: 560/480;
+  display: grid;
+  place-items: center;
+}
+.art:before,
+.media {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    radial-gradient(#4388ff24, transparent 70%);
+  background-size:
+    32px 32px,
+    32px 32px,
+    100% 100%;
+}
+.art:before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  mask-image: radial-gradient(ellipse, #000 38%, transparent 74%);
+  z-index: -1;
+}
+.art > svg {
+  width: 100%;
+}
+.art small {
+  position: absolute;
+  top: 8%;
+  right: 1%;
+  background: var(--card);
+  box-shadow: 0 8px 24px #20467812;
+  color: var(--ink);
+  font: 550 13px "Geist Variable";
+  padding: 11px 16px;
+}
+.art small:last-child {
+  top: auto;
+  bottom: 7%;
+  left: 0;
+  right: auto;
+}
+.art small svg,
+.tile {
+  color: var(--blue);
+}
+.portrait {
+  position: absolute;
+  width: 70%;
+  height: 92%;
+  object-fit: cover;
+  object-position: top;
+  border: 6px solid var(--card);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px #123b8022;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 28px 0;
+  box-shadow: 0 12px 35px #123b8008;
+}
+.strip > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8%;
+  border-left: 1px solid var(--line);
+}
+.strip > div:first-child {
+  border: 0;
+}
+.strip p {
+  font-size: 13px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.strip > div:last-child > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.strip strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+.strip > div:last-child strong {
+  font-size: 15px;
+}
+.tile {
+  padding: 11px;
+  font-size: 12px;
+}
+section:not(#Home),
+footer {
+  border-top: 1px solid var(--line);
+  padding: 74px 0;
+}
+#Home {
+  padding-bottom: 64px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.pillar {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  font-weight: 600;
+}
+.timeline {
+  border-left: 2px solid var(--line);
+  padding-left: 28px;
+  display: grid;
+  gap: 20px;
+}
+.timeline article {
+  position: relative;
+  overflow: visible;
+}
+.timeline article:before {
+  content: "";
+  position: absolute;
+  left: -36px;
+  top: 40px;
+  background: var(--blue);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+article {
+  transition: 0.2s;
+}
+article p,
+form p {
+  font-size: 16px;
+}
+.media {
+  aspect-ratio: 16/9;
+  display: grid;
+  place-items: center;
+  background-color: var(--soft);
+  color: var(--blue);
+}
+.media :is(img, iframe, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  aspect-ratio: 16/9;
+}
+.tag {
+  font-size: 12px;
+  padding: 7px;
+}
+dialog {
+  margin: auto;
+  width: min(92vw, 580px);
+  padding: 24px;
+  color: inherit;
+  max-height: 88vh;
+}
+dialog::backdrop {
+  background: #0b183477;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0 10px;
+}
+input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  margin: 12px;
+}
+textarea {
+  min-height: 120px;
+}
+label {
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px;
+  z-index: 20;
+}
+pre {
+  background: #162033;
+  color: white;
+  padding: 16px;
+  overflow: auto;
+}
+.admin {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+  padding: 34px 0;
+}
+.admin aside button {
+  width: 100%;
+  justify-content: start;
+}
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 1100px) {
+  .hamb {
+    display: flex;
+  }
+  nav {
+    display: none;
+  }
+  nav.shown {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: var(--card);
+    max-height: 80vh;
+    overflow: auto;
+    padding: 16px;
+    gap: 4px;
+    animation: enter 0.2s;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  .strip > div {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .hero {
+    grid-template-columns: 55% 45%;
+  }
+  .art small {
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+@media (max-width: 780px) {
+  .hero,
+  .columns,
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding: 44px 0 30px;
+    gap: 26px;
+  }
+  .art {
+    width: min(100%, 480px);
+    margin: auto;
+  }
+  .strip {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 24px;
+  }
+  .strip > div:nth-child(3) {
+    border: 0;
+  }
+  .strip strong {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: clamp(42px, 12vw, 70px);
+  }
+  .hero h3 {
+    line-height: 1.6;
+  }
+  .hero h3 span {
+    white-space: nowrap;
+  }
+  .hero .btn {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .resume {
+    display: none;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand img {
+    width: 36px;
+  }
+  .admin aside {
+    display: flex;
+    overflow: auto;
+    gap: 14px;
+  }
+  .admin aside button {
+    width: auto;
+    white-space: nowrap;
+  }
+  section:not(#Home),
+  footer {
+    padding: 46px 0;
+  }
+  #Home {
+    padding-bottom: 40px;
+  }
+  .art small {
+    font-size: 10px;
+  }
+  .strip > div {
+    padding: 0 6px;
+  }
+  .art small:first-of-type {
+    top: 0;
+  }
+  .art small:last-child {
+    bottom: 0;
+  }
+}
+@media (max-width: 410px) {
+  .btn {
+    width: 100%;
+  }
+  .hero h3 {
+    font-size: 15px;
+  }
+  .key {
+    padding: 0;
+  }
+  .wrap {
+    width: 91%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  section,
+  .hero > div {
+    opacity: 1 !important;
+  }
+  .progress {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .art:before {
+    inset: 0;
+  }
+  .admin fieldset {
+    min-width: 0;
+  }
+}

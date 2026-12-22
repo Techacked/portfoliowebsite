@@ -39,7 +39,11 @@ async def lifespan(app):
     missing = [k for k in required if not os.getenv(k)]
     if missing:
         raise RuntimeError("Missing settings: " + ", ".join(missing))
-    app.state.origin = os.environ["APP_ORIGIN"].rstrip("/")
+    app.state.origin = os.environ["APP_ORIGIN"].strip().rstrip("/")
+    # Migrate the retired Vercel alias without trusting both domains.
+    if app.state.origin == "https://portfolio-1-sigma-wheat.vercel.app":
+        app.state.origin = "https://ksf2-wheat.vercel.app"
+        log.warning("Update APP_ORIGIN to the current ksf2-wheat Vercel domain")
     origin = urlsplit(app.state.origin)
     if (
         origin.scheme not in {"https", "http"}

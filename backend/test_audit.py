@@ -203,6 +203,19 @@ def test_production_session(backend, monkeypatch):
         assert not c.get("/api/session").json()["admin"]
 
 
+def test_contact_origin_migration(backend, monkeypatch):
+    retired = "https://portfolio-1-sigma-wheat.vercel.app"
+    current = "https://ksf2-wheat.vercel.app"
+    monkeypatch.setenv("APP_ORIGIN", retired + "/")
+    with TestClient(main.app, base_url=current) as client:
+        for origin in (retired, current + ".example.org", "null", ""):
+            response = client.post("/api/contact", json={}, headers={"Origin": origin})
+            assert response.status_code == 403
+        # Empty JSON reaches validation without sending a notification.
+        response = client.post("/api/contact", json={}, headers={"Origin": current})
+        assert response.status_code == 422
+
+
 def test_throttle(api):
     for _ in range(10):
         assert (

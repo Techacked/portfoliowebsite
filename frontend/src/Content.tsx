@@ -43,18 +43,8 @@ function SkillIcon({ name }: { name: string }) {
 }
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Github,
-  ExternalLink,
-  MessagesSquare,
-  Layers,
-  X,
-  Send,
-} from "lucide-react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { api, type Entry } from "./data";
+import { Github, ExternalLink, MessagesSquare, Layers, X } from "lucide-react";
+import type { Entry } from "./data";
 export function Modal({
   close,
   children,
@@ -135,7 +125,7 @@ function Media({ f }: { f: Entry["fields"] }) {
             }}
             playsInline
             poster={f.image}
-            preload="metadata"
+            preload="none"
             onKeyDownCapture={(e) => {
               const v = e.currentTarget;
               if ([" ", "m", "f"].includes(e.key.toLowerCase()))
@@ -160,7 +150,7 @@ function Media({ f }: { f: Entry["fields"] }) {
           />
         )
       ) : f.image ? (
-        <img loading="lazy" src={f.image} alt={f.title} />
+        <img loading="lazy" decoding="async" src={f.image} alt={f.title} />
       ) : (
         <Icon size={76} strokeWidth={1.3} />
       )}
@@ -175,6 +165,7 @@ function EducationCard({ fields: f }: { fields: Entry["fields"] }) {
         {f.logo && broken !== f.logo ? (
           <img
             loading="lazy"
+            decoding="async"
             src={f.logo}
             alt=""
             onError={() => setBroken(f.logo)}
@@ -203,13 +194,19 @@ export function Card({ item }: { item: Entry }) {
       {kind === "Projects" ? (
         <Media key={f.video} f={f} />
       ) : kind === "Blog" && f.image ? (
-        <img loading="lazy" src={f.image} alt="" />
+        <img loading="lazy" decoding="async" src={f.image} alt="" />
       ) : null}
       <div className="p-6 grid gap-3">
         {f.organization && (
           <strong className="flex items-center gap-3">
             {f.logo ? (
-              <img width="44" alt="" loading="lazy" src={f.logo} />
+              <img
+                width="44"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                src={f.logo}
+              />
             ) : (
               <span className="tile">
                 {f.organization
@@ -287,88 +284,19 @@ export function Card({ item }: { item: Entry }) {
     </article>
   );
 }
-const required = z.string().trim().min(1, "Required");
-const schema = z.object({
-  Name: required.max(100),
-  Email: z.string().trim().email().max(254),
-  Company: z.string().trim().max(120),
-  Subject: required.max(160),
-  Message: required.max(5000),
-});
-export function Contact() {
-  const [msg, set] = useState("");
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema) });
-  return (
-    <form
-      className="panel p-6 grid gap-4"
-      noValidate
-      onSubmit={handleSubmit(async (values) => {
-        try {
-          set("");
-          const form = document.getElementById(
-            "contact-website",
-          ) as HTMLInputElement;
-          const result = await api<{ saved: boolean }>("/contact", {
-            ...values,
-            Website: form.value,
-          });
-          if (!result.saved) throw Error("Save failed");
-          reset();
-          set("Message sent. Thanks for getting in touch!");
-        } catch (error) {
-          const reason = error instanceof Error ? error.message : "";
-          set(
-            reason.includes("(429)")
-              ? "Too many submissions. Please try again in 10 minutes."
-              : reason.includes("(422)")
-                ? "Check your details and include no more than five links."
-                : "Could not send. Please try again.",
-          );
-        }
-      })}
-    >
-      <input
-        id="contact-website"
-        name="Website"
-        aria-hidden="true"
-        tabIndex={-1}
-        autoComplete="off"
-        style={{ display: "none" }}
-      />
-      {(Object.keys(schema.shape) as (keyof typeof schema.shape)[]).map((k) => (
-        <label key={k}>
-          {k}
-          {k === "Company" ? " (optional)" : ""}
-          {k === "Message" ? (
-            <textarea {...register(k)} />
-          ) : (
-            <input {...register(k)} type={k === "Email" ? "email" : "text"} />
-          )}
-          {errors[k]?.message}
-        </label>
-      ))}
-      <button className="btn primary" disabled={isSubmitting}>
-        {isSubmitting ? "Sending…" : "Send Message"}
-        <Send />
-      </button>
-      <p role="status">{msg}</p>
-    </form>
-  );
-}
 export function Activity({ url }: { url: string }) {
   const user = new URL(url).pathname.split("/")[1];
   const q = useQuery({
     queryKey: ["github", user],
+    staleTime: 300000,
+    retry: false,
+    networkMode: "always",
     queryFn: async () => {
       const r = await fetch(
         "https://api.github.com/users/" +
           user +
           "/repos?sort=updated&per_page=100",
+        { signal: AbortSignal.timeout(8000) },
       );
       if (!r.ok) throw Error();
       return (await r.json()) as {
@@ -383,6 +311,7 @@ export function Activity({ url }: { url: string }) {
       <a href={url}>View GitHub profile ↗</a>
       <img
         loading="lazy"
+        decoding="async"
         alt="GitHub contribution calendar"
         onError={(e) => (e.currentTarget.hidden = true)}
         src={"https://ghchart.rshah.org/2563eb/" + user}

@@ -182,23 +182,59 @@ export async function api<T>(
   method = body ? "POST" : "GET",
 ): Promise<T> {
   const r = await fetch(base + path, {
+    signal: AbortSignal.timeout(method === "GET" ? 8000 : 30000),
     credentials: "include",
     method,
-    headers: { "Content-Type": "application/json" },
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!r.ok) throw Error("Request failed (" + r.status + ")");
   return r.status === 204 ? (undefined as T) : await r.json();
 }
+const defaults: Site = { profile, entries, media: [], hidden: [] };
+export const previewSite: Site = {
+  ...defaults,
+  profile: { ...profile, photo: "/kasif-profile.jpeg" },
+};
+
+// Only persist the filtered public response. Always revalidate on mount.
+const cacheKey = "portfolio:v1:" + base;
+function cachedSite(): Site | undefined {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+    if (cached && Date.now() - cached.time < 300000) return cached.site;
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+}
 export const useSite = (admin = false) =>
   useQuery<Site>({
     queryKey: ["site", admin],
+    initialData: admin ? undefined : cachedSite,
     refetchInterval: admin ? false : 10000,
+    retry: admin ? 1 : false,
     queryFn: async () => {
-      const fallback = { profile, entries, media: [], hidden: [] };
-      return (
-        (await api<Site | null>(admin ? "/admin/site" : "/site")) ?? fallback
-      );
+      const site =
+        (await api<Site | null>(admin ? "/admin/site" : "/site")) ?? defaults;
+      if (
+        !site.profile ||
+        typeof site.profile.role !== "string" ||
+        !Array.isArray(site.entries) ||
+        !Array.isArray(site.hidden)
+      )
+        throw Error("Invalid portfolio response");
+      if (!admin) {
+        try {
+          sessionStorage.setItem(
+            cacheKey,
+            JSON.stringify({ time: Date.now(), site }),
+          );
+        } catch {
+          // React Query still caches in memory if storage is full.
+        }
+      }
+      return site;
     },
   });
 export const save = (s: Site) =>

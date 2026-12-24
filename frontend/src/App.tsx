@@ -1,7 +1,7 @@
 import { usePublicResume } from "./Resume";
 import "./resume.css";
-import { useEffect, useState } from "react";
-import { motion, useScroll } from "framer-motion";
+import { useEffect, useState, lazy, Suspense, useRef } from "react";
+
 import {
   Menu,
   Moon,
@@ -23,9 +23,43 @@ import {
   Database,
   Command,
 } from "lucide-react";
-import { sections, templates, useSite, type Site } from "./data";
+import { previewSite, sections, templates, useSite, type Site } from "./data";
 import Stack from "./Stack";
-import { Modal, Card, Activity, Contact } from "./Content";
+import { Modal, Card, Activity } from "./Content";
+const Contact = lazy(() => import("./Contact"));
+function Skeleton() {
+  return (
+    <div
+      className="panel animate-pulse h-32"
+      role="status"
+      aria-label="Loading section"
+    />
+  );
+}
+function ContactPanel() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, show] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          show(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px" },
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref}>
+      <Suspense fallback={<Skeleton />}>
+        {visible ? <Contact /> : <Skeleton />}
+      </Suspense>
+    </div>
+  );
+}
 export function Brand() {
   return (
     <a className="brand" href="/">
@@ -48,15 +82,9 @@ export function Missing() {
 }
 export default function App() {
   const q = useSite();
-  return q.data ? (
-    <Portfolio site={q.data} />
-  ) : q.isError ? (
-    <button onClick={() => q.refetch()}>Unable to load portfolio. Retry</button>
-  ) : (
-    <div className="wrap animate-pulse py-20">Loading ksf.dev…</div>
-  );
+  return <Portfolio site={q.data ?? previewSite} pending={q.isLoading} />;
 }
-function Portfolio({ site }: { site: Site }) {
+function Portfolio({ site, pending }: { site: Site; pending: boolean }) {
   const resume = usePublicResume();
   const [failedPhoto, setFailedPhoto] = useState("");
   const p = { ...site.profile, resume: resume.url };
@@ -73,7 +101,7 @@ function Portfolio({ site }: { site: Site }) {
     [term, search] = useState(""),
     [toast, notify] = useState(""),
     [dark, theme] = useState(localStorage.theme === "dark");
-  const { scrollYProgress } = useScroll();
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -84,6 +112,8 @@ function Portfolio({ site }: { site: Site }) {
       if (e.key === "Escape") toggle(false);
     }
     function scroll() {
+      if (progress.current)
+        progress.current.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
       const nodes = Array.from(document.querySelectorAll("main section"));
       set(
         (innerHeight + scrollY >= document.documentElement.scrollHeight - 3
@@ -95,13 +125,38 @@ function Portfolio({ site }: { site: Site }) {
     if (location.hash)
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     scroll();
+    const resize = new ResizeObserver(scroll);
+    resize.observe(document.body);
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            reveal.unobserve(entry.target);
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+              entry.target.animate(
+                [
+                  { opacity: 0, transform: "translateY(10px)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                { duration: 400, easing: "cubic-bezier(.22,1,.36,1)" },
+              );
+          }
+      },
+      { rootMargin: "80px" },
+    );
+    document.querySelectorAll("main section").forEach((section) => {
+      if (section.getBoundingClientRect().top > innerHeight)
+        reveal.observe(section);
+    });
     window.addEventListener("scroll", scroll);
     window.addEventListener("keydown", key);
     return () => {
+      resize.disconnect();
+      reveal.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("keydown", key);
     };
-  }, []);
+  }, [pending]);
   function change() {
     localStorage.theme = dark ? "light" : "dark";
     document.documentElement.classList.toggle("dark", !dark);
@@ -191,7 +246,7 @@ function Portfolio({ site }: { site: Site }) {
     <>
       {resume.floating}
       <header>
-        <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+        <div className="progress" ref={progress} />
         <div className="wrap flex items-center justify-between gap-2">
           <Brand />
           <nav className={menu ? "shown" : ""}>{links}</nav>
@@ -259,10 +314,7 @@ function Portfolio({ site }: { site: Site }) {
       <main className="wrap">
         <section id="Home">
           <div className="hero">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
+            <div>
               <small className="status">
                 <i />
                 {p.status}
@@ -305,18 +357,14 @@ function Portfolio({ site }: { site: Site }) {
                 )}
               </div>
               {socials}
-            </motion.div>
-            <motion.div
-              className="art"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.15 }}
-            >
+            </div>
+            <div className="art">
               {p.photo &&
               p.photo !== failedPhoto &&
               /^(?:https:\/\/|\/[a-z0-9])/i.test(p.photo) ? (
                 <img
                   className="portrait"
+                  fetchPriority="high"
                   onError={() => setFailedPhoto(p.photo)}
                   src={p.photo}
                   alt={p.name}
@@ -332,7 +380,7 @@ function Portfolio({ site }: { site: Site }) {
                 <BrainCircuit />
                 Artificial Intelligence
               </small>
-            </motion.div>
+            </div>
           </div>
           <div className="strip panel">
             {[GraduationCap, FolderCode, BookOpen, BriefcaseBusiness].map(
@@ -360,14 +408,7 @@ function Portfolio({ site }: { site: Site }) {
           </div>
         </section>
         {names.slice(1).map((n, i) => (
-          <motion.section
-            key={n}
-            id={n}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "80px" }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          >
+          <section key={n} id={n}>
             <small>
               {String(i + 1).padStart(2, "0")} / {n.toUpperCase()}
             </small>
@@ -406,8 +447,10 @@ function Portfolio({ site }: { site: Site }) {
                   <p>{p.email || p.status}</p>
                   {socials}
                 </div>
-                <Contact />
+                <ContactPanel />
               </div>
+            ) : pending && n in templates ? (
+              <Skeleton />
             ) : n === "GitHub" ? (
               <Activity url={p.github} />
             ) : (
@@ -423,7 +466,7 @@ function Portfolio({ site }: { site: Site }) {
                 ))}
               </div>
             )}
-          </motion.section>
+          </section>
         ))}
       </main>
       <footer className="wrap flex flex-wrap justify-between items-center gap-4">

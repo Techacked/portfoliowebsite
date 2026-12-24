@@ -33,8 +33,16 @@ export default function Blog() {
   const f = q.data?.entries.find(
     (e) => e.kind === "Blog" && e.published && e.id === id,
   )?.fields;
-  return q.isPending ? (
-    "Loading…"
+  return q.isLoading ? (
+    <main
+      className="wrap panel animate-pulse h-32"
+      aria-label="Loading article"
+    />
+  ) : !q.data ? (
+    <main className="wrap py-12">
+      <Brand />
+      <button onClick={() => q.refetch()}>Article unavailable. Retry</button>
+    </main>
   ) : !f || q.data?.hidden.includes("Blog") ? (
     <Missing />
   ) : (

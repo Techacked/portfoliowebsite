@@ -42,6 +42,7 @@ try {
   await p.locator("dialog input").fill("theme");
   await p.keyboard.press("Enter");
   assert(await p.locator("html.dark").count());
+  await p.locator("#Contact").scrollIntoViewIfNeeded();
   await p.getByText("Send Message").click();
   await p.getByText("Required", { exact: false }).first().waitFor();
   await p.setViewportSize({ width: 1200, height: 860 });

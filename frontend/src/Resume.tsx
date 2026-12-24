@@ -31,13 +31,13 @@ function useResume(admin: boolean) {
     queryKey: ["resume", admin],
     queryFn: () => api<State>(admin ? "/admin/resume" : "/resume"),
     refetchInterval: 5000,
-    retry: 1,
+    retry: admin ? 1 : false,
   });
 }
 export function usePublicResume() {
   const q = useResume(false);
   const state = q.data;
-  const url = state?.download && !q.isError ? base + state.download : "";
+  const url = state?.download ? base + state.download : "";
   return {
     url,
     floating:
